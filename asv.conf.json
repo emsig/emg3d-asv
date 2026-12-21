@@ -14,6 +14,19 @@
     // Branches.
     "branches": ["main", ],
 
+    // Build a wheel of the project only; asv's default puts also the
+    // dependency wheels into the build cache and then fails on "multiple
+    // wheels".
+    "build_command": [
+        "python -m pip wheel --no-deps -w {build_cache_dir} {build_dir}",
+    ],
+
+    // Install without dependencies, they come from conda-forge (matrix);
+    // else pip could change NumPy & co. of an environment.
+    "install_command": [
+        "in-dir={env_dir} python -m pip install {wheel_file} --force-reinstall --no-deps",
+    ],
+
     // Tool to use to create environments.
     "environment_type": "conda",
     "conda_channels": ["conda-forge", ],
@@ -21,8 +34,36 @@
     // Base URL to show a commit for the project.
     "show_commit_url": "https://github.com/emsig/emg3d/commit/",
 
-    // Python version(s).
-    "pythons": ["3.8", ],
+    // Two environments, as old versions of emg3d do not run with NumPy 2;
+    // select one with `-E conda:<python>` (see README):
+    //
+    // - 3.12: NumPy 1.26 (the last NumPy 1), for all commits; SciPy 1.13
+    //         (1.14 removed the `tol` argument of its iterative solvers) and
+    //         numba 0.60, as tested.
+    // - 3.14: Latest versions, from v1.8.4 (NumPy 2, #344).
+    //
+    // Dependencies are listed explicitly, as the project is installed with
+    // `--no-deps`. empymod is a dependency of some versions (v0.9-v0.11,
+    // and from v1.8.3), packaging of a few commits.
+    "pythons": ["3.12", "3.14", ],
+    "matrix": {
+        "req": {
+            "numpy": ["1.26", ""],
+            "scipy": ["1.13", ""],
+            "numba": ["0.60", ""],
+            "empymod": "",
+            "packaging": "",
+        },
+    },
+    "exclude": [
+        // NumPy, SciPy, and numba per Python version.
+        {"python": "3.12", "req": {"numpy": "(?!1\\.26$).*"}},
+        {"python": "3.12", "req": {"scipy": "(?!1\\.13$).*"}},
+        {"python": "3.12", "req": {"numba": "(?!0\\.60$).*"}},
+        {"python": "(?!3\\.12$).*", "req": {"numpy": ".+"}},
+        {"python": "(?!3\\.12$).*", "req": {"scipy": ".+"}},
+        {"python": "(?!3\\.12$).*", "req": {"numba": ".+"}},
+    ],
 
     // Directory to store raw benchmark results.
     "results_dir": "../emg3d-bench/results",
