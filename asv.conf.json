@@ -37,32 +37,55 @@
     // Two environments, as old versions of emg3d do not run with NumPy 2;
     // select one with `-E conda:<python>` (see README):
     //
-    // - 3.12: NumPy 1.26 (the last NumPy 1), for all commits; SciPy 1.13
+    // - 3.12: NumPy 1.26 (the last NumPy 1), v1.0.0 - v1.9.1; SciPy 1.13
     //         (1.14 removed the `tol` argument of its iterative solvers) and
     //         numba 0.60, as tested.
-    // - 3.14: Latest versions, from v1.8.4 (NumPy 2, #344).
+    // - 3.14: Versions of December 2026, from v1.8.7 (NumPy 2 from v1.8.4,
+    //         #344; SciPy >= 1.15 from v1.8.7, #353). numba 0.68.1 has the
+    //         fastmath leak of emg3d #362 (results may change once it is
+    //         fixed in a new numba).
     //
     // Dependencies are listed explicitly, as the project is installed with
-    // `--no-deps`. empymod is a dependency of some versions (v0.9-v0.11,
-    // and from v1.8.3), packaging of a few commits.
+    // `--no-deps`. empymod is a dependency from v1.8.3, packaging of a few
+    // commits; xarray is needed for emg3d.Simulation.
     "pythons": ["3.12", "3.14", ],
     "matrix": {
         "req": {
-            "numpy": ["1.26", ""],
-            "scipy": ["1.13", ""],
-            "numba": ["0.60", ""],
-            "empymod": "",
-            "packaging": "",
+            "numpy": ["1.26.4", "2.5.5"],
+            "scipy": ["1.13.1", "1.18.1"],
+            "numba": ["0.60.0", "0.68.1"],
+            "empymod": ["2.5.4", "2.6.2"],
+            "xarray": ["2026.7.0", "2026.12.0"],
+            "packaging": "26.4",
+            // asv_runner (installed by asv into each environment) pinned:
+            // its timing changed in 0.3 (with a `setup`, number = 1 and
+            // setup before every call, asv#966); results of environments
+            // with different versions would not be comparable.
+            "pip+asv_runner": "==0.3.2",
+        },
+        // One thread for the numerical libraries (BLAS in BiCGSTAB, ...),
+        // independent of the shell that starts asv.
+        "env_nobuild": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
         },
     },
     "exclude": [
-        // NumPy, SciPy, and numba per Python version.
-        {"python": "3.12", "req": {"numpy": "(?!1\\.26$).*"}},
-        {"python": "3.12", "req": {"scipy": "(?!1\\.13$).*"}},
-        {"python": "3.12", "req": {"numba": "(?!0\\.60$).*"}},
-        {"python": "(?!3\\.12$).*", "req": {"numpy": ".+"}},
-        {"python": "(?!3\\.12$).*", "req": {"scipy": ".+"}},
-        {"python": "(?!3\\.12$).*", "req": {"numba": ".+"}},
+        // Versions per Python version (all pinned, so that a new or
+        // recreated environment, e.g. on another machine, has the same
+        // packages; update on purpose, then all commits of that
+        // environment need to be run again).
+        {"python": "3.12", "req": {"numpy": "(?!1\\.26\\.4$).*"}},
+        {"python": "3.14", "req": {"numpy": "(?!2\\.5\\.5$).*"}},
+        {"python": "3.12", "req": {"scipy": "(?!1\\.13\\.1$).*"}},
+        {"python": "3.14", "req": {"scipy": "(?!1\\.18\\.1$).*"}},
+        {"python": "3.12", "req": {"numba": "(?!0\\.60\\.0$).*"}},
+        {"python": "3.14", "req": {"numba": "(?!0\\.68\\.1$).*"}},
+        {"python": "3.12", "req": {"empymod": "(?!2\\.5\\.4$).*"}},
+        {"python": "3.14", "req": {"empymod": "(?!2\\.6\\.2$).*"}},
+        {"python": "3.12", "req": {"xarray": "(?!2026\\.7\\.0$).*"}},
+        {"python": "3.14", "req": {"xarray": "(?!2026\\.12\\.0$).*"}},
     ],
 
     // Directory to store raw benchmark results.
