@@ -1,5 +1,5 @@
-"""Benchmarks for emg3d.Simulation: forward, gradient, J v, and the parts of
-the gradient outside the solver.
+"""Benchmarks for emg3d.Simulation: gradient, J v, and the parts of the
+gradient outside the solver.
 
 24^3 grid (model grid = computational grid, see _common.simulation); two
 sources, one frequency, 20 electric receivers; one worker. Observed data
@@ -7,10 +7,13 @@ from the same model with seeded noise, so the residual is not zero (else the
 adjoint solves end at once). `jtvec` is not benchmarked: it sets the
 residual and returns `gradient` (the same work).
 
-`compute`, `gradient` and `jvec` are dominated by the solver (~99 %). The
-rest of the gradient is timed on its own: its assembly from the forward and
-back-propagated fields (GradientAssembly), and the adjoint source of many
-receivers (AdjointSource).
+`gradient` and `jvec` are dominated by the solver (~99 %); they are kept
+as end-to-end benchmarks (back-propagation, G v). The rest of the gradient
+is timed on its own: its assembly from the forward and back-propagated
+fields (GradientAssembly, also triaxial), and the adjoint source of many
+receivers (AdjointSource). Not benchmarked: `compute` (forward solves and
+receiver interpolation, both benchmarked on their own), and the gradient of
+a triaxial model (only another convergence; its assembly is benchmarked).
 """
 import numpy as np
 
@@ -57,16 +60,6 @@ class _Solves(_Simulation):
     repeat = (1, 3, 10.0)
 
 
-class SimulationCompute(_Solves):
-    """Forward fields and responses for all sources."""
-
-    def setup(self, sims):
-        self.sim = sims['iso']
-        self.sim.clean('computed')
-
-    def time_compute(self, sims):
-        self.sim.compute()
-
 
 class SimulationGradient(_Solves):
     """Adjoint-state gradient (back-propagation for all sources)."""
@@ -78,18 +71,6 @@ class SimulationGradient(_Solves):
     def time_gradient(self, sims):
         _ = self.sim.gradient
 
-
-class SimulationGradientTriaxial(_Solves):
-    """As SimulationGradient, triaxial model (three gradients; from v1.6)."""
-
-    def setup(self, sims):
-        if not HAS_TRIAXIAL_GRADIENT:
-            raise NotImplementedError
-        self.sim = sims['tri']
-        reset_gradient(self.sim)
-
-    def time_gradient(self, sims):
-        _ = self.sim.gradient
 
 
 class SimulationJvec(_Solves):

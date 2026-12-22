@@ -11,7 +11,7 @@ current API (from v1.0.0), in run time and memory:
 | `fields.py`      | source fields (dipole, finite dipole, closed wire loop, magnetic dipole), receiver interpolation (linear, cubic; 1000 receivers), magnetic field; on 64³ |
 | `meshes.py`      | `construct_mesh` for a deep-sea survey                   |
 | `models.py`      | `Model.interpolate_to_grid` (volume, linear, cubic) and the adjoint of volume averaging, on 64³ |
-| `simulations.py` | `Simulation` on 24³ (two sources, 20 receivers): `compute`, `gradient` (isotropic, triaxial), `jvec`; the parts of the gradient outside the solver: assembly from the fields (isotropic, triaxial), adjoint source (200 receivers, 64³) |
+| `simulations.py` | `Simulation` on 24³ (two sources, 20 receivers): `gradient`, `jvec`; the parts of the gradient outside the solver: assembly from the fields (isotropic, triaxial), adjoint source (200 receivers, 64³) |
 | `memory.py`      | memory of the work (tracemalloc peak) of a solve, and of `compute` and `gradient` of a simulation, on 24³ |
 
 The model is a deep-sea case (sea water above the seafloor, no air;
@@ -39,15 +39,19 @@ How it is measured:
 - Each benchmark does the same work in every version; differences between
   versions are handled with feature checks in `benchmarks/_common.py`.
   Benchmarks of features that a version lacks are skipped: linear receivers
-  before v1.1; the triaxial gradient before v1.6 (#283); `jvec` before
+  before v1.1; the triaxial gradient assembly before v1.6 (#283); `jvec` before
   v1.10.0 (#373; before, it needs discretize, which is not in the
   environments); the adjoint of volume averaging before v1.10.0 (same
   reason).
 - No VTI or triaxial solves: the solver kernels always use the conductivities
   in x, y and z, so they take the same time and iterations as isotropic
   ones. Anisotropy adds work only in the gradient (one per direction).
-- `compute`, `gradient` and `jvec` are dominated by the solver (~99 %); the
-  rest of the gradient is benchmarked on its own (assembly, adjoint source).
+- `gradient` and `jvec` are dominated by the solver (~99 %); they stay as
+  end-to-end benchmarks, and the rest of the gradient is benchmarked on its
+  own (assembly, adjoint source). `compute` and the triaxial gradient are
+  not benchmarked: over all commits they moved only with the solver. (They
+  were in the first full run of this suite; their results stay in
+  `emg3d-bench`, but are not shown on the website.)
 - Fast benchmarks take their inputs from `setup_cache` and have no `setup`:
   with a `setup`, asv_runner (0.3.2, pinned) times only one call per sample
   and re-runs `setup` before each call.
