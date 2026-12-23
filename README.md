@@ -78,9 +78,8 @@ benchmark for it.
 
 The first suite (2019-2021; solver, smoothing and residual, from the
 first commit) is in the tag `suite-v1`, its results in `emg3d-bench`
-(`suite-v1/`). Its graphs are no longer on the website: to see them, check
-out the tag, set `results_dir` to `../emg3d-bench/suite-v1`, and run
-`asv publish` and `asv preview`.
+(`suite-v1/`), and its graphs on
+[emsig.xyz/emg3d-bench](https://emsig.xyz/emg3d-bench).
 
 To look at a grid and model with sources and receivers (interactive 3D
 slicer; needs [uv](https://docs.astral.sh/uv); it installs emg3d,
