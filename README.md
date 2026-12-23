@@ -79,7 +79,7 @@ benchmark for it.
 The first suite (2019-2021; solver, smoothing and residual, from the
 first commit) is in the tag `suite-v1`, its results in `emg3d-bench`
 (`suite-v1/`), and its graphs on
-[emsig.xyz/emg3d-bench](https://emsig.xyz/emg3d-bench).
+[emsig.xyz/emg3d-asv/v1](https://emsig.xyz/emg3d-asv/v1/).
 
 To look at a grid and model with sources and receivers (interactive 3D
 slicer; needs [uv](https://docs.astral.sh/uv); it installs emg3d,
@@ -127,8 +127,9 @@ asv runs the first-parent commits of `main`:
 ```
 asv run -E conda:3.12 v1.0.0~1..v1.9.1  # v1.0.0 - v1.9.1
 asv run -E conda:3.14 v1.8.6..main      # v1.8.7 - main
-asv publish
-asv gh-pages
+./publish.sh
+asv preview               # check it
+git push origin gh-pages
 ```
 
 For new commits later, add `--skip-existing-commits` to the last run.
@@ -136,7 +137,9 @@ For new commits later, add `--skip-existing-commits` to the last run.
 environments, as outlined in the
 [asv-docs](https://asv.readthedocs.io/en/stable/tuning.html#library-settings).
 The results are written to `../emg3d-bench/results` (commit and push them
-there); `asv gh-pages` pushes the html to the `gh-pages` branch of this repo.
+there). `publish.sh` builds the website in the `gh-pages` branch of this repo,
+including the pages of the first suite (`v1/`). Do not use `asv gh-pages`
+directly: it replaces the whole website, and `v1/` would be lost.
 
 The results which are shown on
 [emsig.xyz/emg3d-asv](https://emsig.xyz/emg3d-asv) are stored in the
